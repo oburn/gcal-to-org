@@ -7,13 +7,16 @@ from typing import Annotated
 
 import typer
 
-from gcal_to_org.generate import DEFAULT_BACK_DAYS, DEFAULT_FORWARD_DAYS, generate_org
+from gcal_to_org.generate import generate_org
 from gcal_to_org.google_calendar import GoogleCalendarGateway, validate_client_secret
-from gcal_to_org.rooms import DEFAULT_ROOM_BACK_DAYS, DEFAULT_ROOM_FORWARD_DAYS
 from gcal_to_org.tui import RoomApp
 
 DEFAULT_STORE = "$HOME/.local/share/gcal-to-org"
 DEFAULT_CLIENT_SECRET = "$HOME/MyDrive/Config/gcal-to-org/client_secret.json"
+DEFAULT_BACK_DAYS = 14
+DEFAULT_FORWARD_DAYS = 14
+DEFAULT_ROOM_BACK_DAYS = 90
+DEFAULT_ROOM_FORWARD_DAYS = 14
 
 app = typer.Typer(
     name="gcal-to-org",

@@ -12,9 +12,6 @@ from gcal_to_org.generate import (
 )
 from gcal_to_org.models import CalendarEvent, RoomResource
 
-DEFAULT_ROOM_BACK_DAYS = 90
-DEFAULT_ROOM_FORWARD_DAYS = 14
-
 
 def is_level_28_or_30(display_name: str) -> bool:
     """Return whether a Sydney resource is on a supported level."""
