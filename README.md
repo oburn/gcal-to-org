@@ -4,9 +4,8 @@
 Google Calendar. It can generate an Org mode file or interactively find and
 book available Sydney meeting rooms.
 
-The active implementation requires Python 3.14.6 or later and is managed with
-[uv](https://docs.astral.sh/uv/). The retained Go files are frozen reference
-material and are not part of the normal build or test workflow.
+The application requires Python 3.14.6 or later and is managed with
+[uv](https://docs.astral.sh/uv/).
 
 ## Setup
 

@@ -9,10 +9,6 @@
 node_modules
 oclif.manifest.json
 /src/secrets.ts
-/golang/secrets.go
-/golang/gcal-to-org
-/secrets.go
-/gcal-to-org
 /.task/
 /client_secret.json
 /.coverage

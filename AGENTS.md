@@ -6,8 +6,7 @@
   Calendar and writes Org mode output.
 - `generate` creates an Org file. `room` finds upcoming meetings without rooms
   and interactively books available Sydney rooms.
-- Active code lives under `src/gcal_to_org/`. Root Go files and `go.mod` are a
-  frozen reference implementation; do not update them in lockstep with Python.
+- Active code lives under `src/gcal_to_org/`.
 - The project is repository-local and is always run with `uv` from the root.
 
 ## Common Commands
