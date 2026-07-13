@@ -9,9 +9,9 @@ from textual.app import App, ComposeResult
 from textual.widgets import Static
 
 from gcal_to_org.gateway import BookingConflictError, CalendarGateway
-from gcal_to_org.generate import format_room_name, parse_event_datetime
 from gcal_to_org.models import CalendarEvent, RoomResource
 from gcal_to_org.rooms import load_room_data, sort_rooms
+from gcal_to_org.utils import format_room_name, parse_event_datetime
 
 _SPINNER_FRAMES: tuple[str, ...] = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
 

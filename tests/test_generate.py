@@ -1,4 +1,4 @@
-"""Parity tests for event filtering and Org generation."""
+"""Org generation tests."""
 
 from datetime import datetime
 from pathlib import Path
@@ -7,15 +7,47 @@ from gcal_to_org.generate import (
     ORG_HEADER,
     atomic_write,
     event_to_org,
-    relevant_event,
+    generate_org,
     render_org,
     sanitize_summary,
 )
-from gcal_to_org.models import Attendee, CalendarEvent, EventTime
+from gcal_to_org.models import Attendee, CalendarEvent, RoomResource
 from tests.conftest import make_event
 
 
-def test_event_to_org_matches_go_output(now: datetime) -> None:
+class FakeGateway:
+    """In-memory gateway used by generation tests."""
+
+    def __init__(self, events: tuple[CalendarEvent, ...] = ()) -> None:
+        self.events = events
+        self.order_by_start = False
+        self.booked: tuple[str, RoomResource] | None = None
+
+    def list_events(
+        self,
+        time_min: datetime,
+        time_max: datetime,
+        *,
+        order_by_start: bool,
+    ) -> tuple[CalendarEvent, ...]:
+        assert time_min < time_max
+        self.order_by_start = order_by_start
+        return self.events
+
+    def available_rooms(
+        self,
+        time_min: str,
+        time_max: str,
+        rooms: tuple[RoomResource, ...],
+    ) -> tuple[RoomResource, ...]:
+        assert time_min < time_max
+        return rooms
+
+    def book_room(self, event_id: str, room: RoomResource) -> None:
+        self.booked = (event_id, room)
+
+
+def test_event_to_org_formats_expected_output(now: datetime) -> None:
     event = make_event(
         attendees=(
             Attendee(self_=True, response_status="accepted", optional=True),
@@ -54,22 +86,6 @@ def test_invitation_and_past_warning_rules(now: datetime) -> None:
     assert "⚠️" not in event_to_org(past, now)
 
 
-def test_relevant_event_filters_declined_cancelled_and_all_day() -> None:
-    declined = make_event(attendees=(Attendee(self_=True, response_status="declined"),))
-    cancelled = make_event(status="cancelled")
-    all_day = CalendarEvent(
-        id="day",
-        summary="Holiday",
-        status="confirmed",
-        start=EventTime(date="2026-07-14"),
-        end=EventTime(date="2026-07-15"),
-        attendees=(Attendee(self_=True, response_status="accepted"),),
-    )
-    assert not relevant_event(declined)
-    assert not relevant_event(cancelled)
-    assert not relevant_event(all_day)
-
-
 def test_render_org_preserves_brackets_and_sanitizes_line_breaks(now: datetime) -> None:
     event = make_event(summary="Review [draft]\nnext")
     output = render_org((event,), now)
@@ -83,3 +99,11 @@ def test_atomic_write_replaces_existing_file(tmp_path: Path) -> None:
     destination.write_text("old", encoding="utf-8")
     atomic_write(destination, "new")
     assert destination.read_text(encoding="utf-8") == "new"
+
+
+def test_generate_requests_ordering_and_writes_file(tmp_path: Path, now: datetime) -> None:
+    gateway = FakeGateway((make_event(),))
+    output = tmp_path / "calendar.org"
+    generate_org(gateway, output, now, 1, 2)
+    assert gateway.order_by_start
+    assert "Planning" in output.read_text(encoding="utf-8")

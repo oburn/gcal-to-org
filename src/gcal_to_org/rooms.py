@@ -3,14 +3,8 @@
 from datetime import datetime, timedelta
 
 from gcal_to_org.gateway import CalendarGateway
-from gcal_to_org.generate import (
-    LAPTOP_ROOM,
-    ROOM_DISPLAY_PREFIX,
-    event_room,
-    format_room_name,
-    relevant_event,
-)
 from gcal_to_org.models import CalendarEvent, RoomResource
+from gcal_to_org.utils import ROOM_DISPLAY_PREFIX, accepted_room, format_room_name, relevant_event
 
 
 def is_level_28_or_30(display_name: str) -> bool:
@@ -36,7 +30,7 @@ def mine_room_resources(events: tuple[CalendarEvent, ...]) -> tuple[RoomResource
 def events_without_rooms(events: tuple[CalendarEvent, ...]) -> tuple[CalendarEvent, ...]:
     """Filter upcoming relevant events that lack an accepted Sydney room."""
     return tuple(
-        event for event in events if relevant_event(event) and event_room(event) == LAPTOP_ROOM
+        event for event in events if relevant_event(event) and accepted_room(event) is None
     )
 
 
