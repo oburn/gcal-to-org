@@ -9,8 +9,8 @@ The application requires Python 3.14.6 or later and is managed with
 
 ## Setup
 
-Install `uv`, then download a Google OAuth desktop client configuration. By
-default, the application reads it from:
+Install `uv` and the `task` command runner, then download a Google OAuth desktop
+client configuration. By default, the application reads it from:
 
 ```text
 $HOME/MyDrive/Config/gcal-to-org/client_secret.json
@@ -19,19 +19,98 @@ $HOME/MyDrive/Config/gcal-to-org/client_secret.json
 Use the global `--clientSecret` option before the subcommand to select another
 file.
 
-Synchronize the locked environment:
+The first Calendar command opens a browser for authorization. Tokens are stored
+under `$HOME/.local/share/gcal-to-org` by default. Use the global `--store`
+option before the subcommand to select an isolated token directory.
+
+## Install as a local tool
+
+From the repository, install the current version into uv's machine-local tool
+environment:
+
+```bash
+task install
+```
+
+The task runs the following command, which can also be used directly:
+
+```bash
+uv tool install --force .
+```
+
+This builds a non-editable snapshot of the current checkout and installs its
+dependencies in an isolated environment managed by uv. It does not upload or
+publish the package. uv automatically selects the Python version recorded in
+`.python-version`, so changing that file also changes the interpreter used by
+the next installation. The `--force` option in the task makes installation
+repeatable: run `task install` again after checking out a new release, and uv
+will replace the existing `gcal-to-org` installation. Source changes made after
+installation are not visible until the task is run again.
+
+uv places the `gcal-to-org` executable in its tool binary directory. If the
+command is not on `PATH`, run this once and then restart the shell:
+
+```bash
+uv tool update-shell
+```
+
+Use `uv tool dir` to locate the isolated tool environment or `uv tool dir --bin`
+to locate the installed executable.
+
+The OAuth client file and cached tokens are not included in the installed
+package. At runtime the tool still reads the client file from
+`$HOME/MyDrive/Config/gcal-to-org/client_secret.json` and stores tokens under
+`$HOME/.local/share/gcal-to-org` unless their global options override those
+locations.
+
+## Usage from any directory
+
+Once installed, call `gcal-to-org` directly; neither the repository nor
+`uv run` needs to be the current directory. For example:
+
+```bash
+cd "$HOME/Documents/org"
+gcal-to-org generate calendar.org
+```
+
+Here, the relative output path creates `calendar.org` in
+`$HOME/Documents/org`. Find and book a room from any directory in the same way:
+
+```bash
+gcal-to-org room
+```
+
+Global options must appear before the subcommand. When overriding a credential
+or token location from another directory, prefer an absolute path:
+
+```bash
+gcal-to-org \
+  --clientSecret "$HOME/MyDrive/Config/gcal-to-org/client_secret.json" \
+  --store "$HOME/.local/share/gcal-to-org" \
+  generate calendar.org
+```
+
+Control the time window with `--backDays` and `--forwardDays` after the
+subcommand:
+
+```bash
+gcal-to-org generate calendar.org --backDays 30 --forwardDays 60
+```
+
+The room interface supports `j`/`k` or arrow keys, Enter to select or book,
+Escape to return, and `q` or Ctrl-C to quit. Booking updates the event without
+sending attendee notifications.
+
+## Run from the repository
+
+During development, synchronize the locked environment and run the checkout
+without installing it:
 
 ```bash
 uv sync --all-groups
 ```
 
-The first Calendar command opens a browser for authorization. Tokens are stored
-under `$HOME/.local/share/gcal-to-org` by default. Use the global `--store`
-option before the subcommand to select an isolated token directory.
-
-## Usage
-
-Generate an Org file:
+Generate an Org file directly from the checkout:
 
 ```bash
 uv run gcal-to-org generate /tmp/calendar.org
@@ -43,21 +122,11 @@ Override the OAuth client file when needed:
 uv run gcal-to-org --clientSecret ./client_secret.json generate /tmp/calendar.org
 ```
 
-Control the time window with `--backDays` and `--forwardDays`:
-
-```bash
-uv run gcal-to-org generate /tmp/calendar.org --backDays 30 --forwardDays 60
-```
-
 Find upcoming meetings without rooms and book an available room:
 
 ```bash
 uv run gcal-to-org room
 ```
-
-The room interface supports `j`/`k` or arrow keys, Enter to select or book,
-Escape to return, and `q` or Ctrl-C to quit. Booking updates the event without
-sending attendee notifications.
 
 ## Development
 
@@ -68,6 +137,7 @@ task sync
 task check
 task run -- generate /tmp/calendar.org
 task build
+task install
 ```
 
 `task check` verifies the lockfile, formatting, Ruff linting, strict Pyright

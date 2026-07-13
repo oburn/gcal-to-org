@@ -53,6 +53,11 @@ tasks:
       - uv run pytest
       - uv build
 
+  install:
+    desc: Install or refresh gcal-to-org as a machine-local uv tool
+    cmds:
+      - uv tool install --force .
+
   run:
     desc: "Run app with arguments: task run -- generate /tmp/calendar.org"
     cmds:
