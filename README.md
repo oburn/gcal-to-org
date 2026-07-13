@@ -1,68 +1,77 @@
 # gcal-to-org
-A command-line interface (CLI) for creating an [Org Mode](https://orgmode.org/) file based on meetings in the primary Google Calendar for a user.
 
-The CLI uses OAuth to get access to your calendar. Check out [this video](https://youtu.be/mEgzs_NfEyw) to see it in action.
+`gcal-to-org` is a macOS command-line application that reads a user's primary
+Google Calendar. It can generate an Org mode file or interactively find and
+book available Sydney meeting rooms.
 
-It is licensed under [Apache 2.0](LICENSE).
+The active implementation requires Python 3.14.6 or later and is managed with
+[uv](https://docs.astral.sh/uv/). The retained Go files are frozen reference
+material and are not part of the normal build or test workflow.
 
-Releases should be [available here](https://github.com/oburn/gcal-to-org/releases). An attempt is made to use semantic versioning.
+## Setup
 
-# Usage
+Install `uv`, then download a Google OAuth desktop client configuration and
+save it as `client_secret.json` in the repository root. This file is ignored by
+Git and must never be committed.
 
-```
-prompt% gcal-to-org-macos generate --help
-Generates the org file
-
-USAGE
-  $ gcal-to-org generate FILE [--port <value>] [--backDays <value>] [--forwardDays <value>]
-
-ARGUMENTS
-  FILE  Path to output the Org file (will be overwritten)
-
-FLAGS
-  --backDays=<value>     [default: 30] How many days back to process events.
-  --forwardDays=<value>  [default: 60] How many days forward to process events.
-  --port=<value>         [default: 3000] The port to run the callback server on localhost.
-
-DESCRIPTION
-  Generates the org file
-
-EXAMPLES
-  $ gcal-to-org generate gcalender.org
-```
-
-When run for the first time it will ask you to authorise the CLI to have access to your Google Calendar. A token is stored in a data directory ([see here](https://oclif.io/docs/config) for the default on your OS). You can override by setting the `XDG_DATA_HOME` environment variable.
-
-An example use could be:
+Synchronize the locked environment:
 
 ```bash
-prompt% XDG_DATA_HOME=/tmp/store gcal-to-org-macos --backDays=1 --forwardDays=1 /tmp/org.org
+uv sync --all-groups
 ```
 
-# Development
+The first Calendar command opens a browser for authorization. Tokens are stored
+under `$HOME/.local/share/gcal-to-org` by default. Use the global `--store`
+option before the subcommand to select an isolated token directory.
 
-My attempt at using Golang to solve the problem of converting from Google Calendar to Org mode file.
+## Usage
 
-Useful reference sites:
+Generate an Org file:
 
-- <https://gobyexample.com> - lots of examples
-- <https://pkg.go.dev> - packages
-- <https://github.com/timbray/topfew> - example of a simple CLI
-- <https://bencane.com/2020/12/29/how-to-structure-a-golang-cli-project/> - how to structure a CLI
-- [how to create oauth](https://pkg.go.dev/golang.org/x/oauth2@v0.0.0-20210402161424-2e8d93401602/google#hdr-OAuth2_Configs)
+```bash
+uv run gcal-to-org generate /tmp/calendar.org
+```
 
-# Dev Notes
+Control the time window with `--backDays` and `--forwardDays`:
 
-Initialised using `go mod init github.com/oburn/gcal-to-org-golang`
+```bash
+uv run gcal-to-org generate /tmp/calendar.org --backDays 30 --forwardDays 60
+```
 
-When adding new packages, using `go mod tidy` to configure.
+Find upcoming meetings without rooms and book an available room:
 
-Check in `go.mod` for tracking dependencies
+```bash
+uv run gcal-to-org room
+```
 
-Run with `go run .`
+The room interface supports `j`/`k` or arrow keys, Enter to select or book,
+Escape to return, and `q` or Ctrl-C to quit. Booking updates the event without
+sending attendee notifications.
 
-Build with `go build .`
+## Development
 
-If you want to build this tool yourself, then you will need to register an Oauth app with Google via the [console](https://console.cloud.google.com/getting-started). You are on your own to do this. But when you do, you will need to:
-1. Copy `src/secrets.ts.template` to `src/secrets.ts`
-2. Fill in the `MY_CLIENT_ID` and `MY_CLIENT_SECRET` details.
+The Taskfile provides the local workflow:
+
+```bash
+task sync
+task check
+task run -- generate /tmp/calendar.org
+task build
+```
+
+`task check` verifies the lockfile, formatting, Ruff linting, strict Pyright
+typing, pytest with at least 50% branch coverage, and the wheel/source build.
+`Any` is allowed only in `google_calendar.py`, which isolates the dynamically
+typed Google SDK.
+
+Run the opt-in, read-only Google integration checks manually:
+
+```bash
+task integration-test
+```
+
+They use `.integration-store` for tokens and never patch events or book rooms.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

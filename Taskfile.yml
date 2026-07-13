@@ -6,37 +6,59 @@ tasks:
     cmds:
       - task --list
 
-  upgrade-list:
-    desc: List available upgrades
+  sync:
+    desc: Synchronize the locked Python environment
     cmds:
-      - go list -u -m all
+      - uv sync --all-groups
 
-  upgrade-perform:
-    desc: Perform upgrade of dependencies
+  upgrade:
+    desc: Upgrade and lock Python dependencies
     cmds:
-      - go get -u ./...
-      - go get -t -u ./...
+      - uv lock --upgrade
 
-  tidy:
-    desc: Tidy up the modules
+  format:
+    desc: Format Python source and tests
     cmds:
-      - go mod tidy
+      - uv run ruff format src tests
+
+  lint:
+    desc: Lint Python source and tests
+    cmds:
+      - uv run ruff check src tests
+
+  typecheck:
+    desc: Run strict Pyright
+    cmds:
+      - uv run pyright
 
   test:
-    desc: Run all tests
+    desc: Run tests with branch coverage
     cmds:
-      - go test -v
+      - uv run pytest
+
+  integration-test:
+    desc: Run opt-in read-only Google integration tests
+    env:
+      RUN_GOOGLE_INTEGRATION: '1'
+    cmds:
+      - uv run pytest -m integration --no-cov
+
+  check:
+    desc: Run the complete local quality and build gate
+    cmds:
+      - uv lock --check
+      - uv run ruff format --check src tests
+      - uv run ruff check src tests
+      - uv run pyright
+      - uv run pytest
+      - uv build
 
   run:
     desc: "Run app with arguments: task run -- generate /tmp/calendar.org"
     cmds:
-      - go run . {{.CLI_ARGS}}
+      - uv run gcal-to-org {{.CLI_ARGS}}
 
   build:
-    desc: Build the binary file
-    sources:
-      - "*.go"
-    generates:
-      - gcal-to-org
+    desc: Build the Python source distribution and wheel
     cmds:
-      - go build .
+      - uv build

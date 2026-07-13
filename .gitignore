@@ -14,3 +14,12 @@ oclif.manifest.json
 /secrets.go
 /gcal-to-org
 /.task/
+/client_secret.json
+/.coverage
+/.integration-store/
+/.pytest_cache/
+/.ruff_cache/
+/.venv/
+/.pyright/
+**/__pycache__/
+*.py[cod]

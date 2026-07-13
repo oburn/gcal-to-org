@@ -1,0 +1,55 @@
+[project]
+name = "gcal-to-org"
+version = "3.0.0"
+description = "Google Calendar tools for Org mode and Sydney meeting rooms"
+readme = "README.md"
+requires-python = ">=3.14.6"
+license = { file = "LICENSE" }
+dependencies = [
+  "google-api-python-client>=2.197.0",
+  "google-auth-oauthlib>=1.2.2",
+  "pydantic>=2.12.0",
+  "textual>=6.0.0",
+  "typer>=0.20.0",
+]
+
+[project.scripts]
+gcal-to-org = "gcal_to_org.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+  "pyright>=1.1.408",
+  "pytest>=9.0.0",
+  "pytest-asyncio>=1.3.0",
+  "pytest-cov>=7.0.0",
+  "ruff>=0.14.0",
+]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["ANN", "B", "E", "F", "I", "RUF", "SIM", "UP"]
+ignore = ["COM812"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/gcal_to_org/google_calendar.py" = ["ANN401"]
+"tests/**" = ["D", "S101"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --cov=gcal_to_org --cov-branch --cov-fail-under=50"
+markers = ["integration: requires live Google Calendar credentials"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+omit = ["tests/integration/*"]
