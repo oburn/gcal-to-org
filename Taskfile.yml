@@ -55,8 +55,11 @@ tasks:
 
   install:
     desc: Install or refresh gcal-to-org as a machine-local uv tool
+    vars:
+      PYTHON_VERSION:
+        sh: cat .python-version
     cmds:
-      - uv tool install --force .
+      - uv tool install --force --reinstall-package gcal-to-org --python {{.PYTHON_VERSION}} .
 
   run:
     desc: "Run app with arguments: task run -- generate /tmp/calendar.org"

@@ -35,17 +35,19 @@ task install
 The task runs the following command, which can also be used directly:
 
 ```bash
-uv tool install --force .
+uv tool install --force --reinstall-package gcal-to-org \
+  --python "$(cat .python-version)" .
 ```
 
 This builds a non-editable snapshot of the current checkout and installs its
 dependencies in an isolated environment managed by uv. It does not upload or
-publish the package. uv automatically selects the Python version recorded in
-`.python-version`, so changing that file also changes the interpreter used by
-the next installation. The `--force` option in the task makes installation
-repeatable: run `task install` again after checking out a new release, and uv
-will replace the existing `gcal-to-org` installation. Source changes made after
-installation are not visible until the task is run again.
+publish the package. The task reads the Python version from `.python-version`
+and passes it to uv, so changing that file also changes the interpreter used by
+the next installation. The `--force` option replaces the existing tool, while
+`--reinstall-package gcal-to-org` refreshes and rebuilds the project instead of
+reusing a cached build with the same version number. Run `task install` again
+after checking out a release or making source changes; third-party dependencies
+can still come from uv's cache.
 
 uv places the `gcal-to-org` executable in its tool binary directory. If the
 command is not on `PATH`, run this once and then restart the shell:
