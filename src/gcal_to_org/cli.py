@@ -13,6 +13,7 @@ from gcal_to_org.rooms import DEFAULT_ROOM_BACK_DAYS, DEFAULT_ROOM_FORWARD_DAYS
 from gcal_to_org.tui import RoomApp
 
 DEFAULT_STORE = "$HOME/.local/share/gcal-to-org"
+DEFAULT_CLIENT_SECRET = "$HOME/MyDrive/Config/gcal-to-org/client_secret.json"
 
 app = typer.Typer(
     name="gcal-to-org",
@@ -22,6 +23,7 @@ app = typer.Typer(
     pretty_exceptions_enable=False,
 )
 _store_path = Path(os.path.expandvars(DEFAULT_STORE))
+_client_secret_path = Path(os.path.expandvars(DEFAULT_CLIENT_SECRET))
 
 
 @app.callback()
@@ -30,10 +32,15 @@ def configure(
         str,
         typer.Option("--store", help="Directory to store OAuth tokens"),
     ] = DEFAULT_STORE,
+    client_secret: Annotated[
+        str,
+        typer.Option("--clientSecret", help="Path to the Google OAuth client secrets JSON file"),
+    ] = DEFAULT_CLIENT_SECRET,
 ) -> None:
     """Configure shared command options."""
-    global _store_path
+    global _client_secret_path, _store_path
     _store_path = Path(os.path.expandvars(store)).expanduser()
+    _client_secret_path = Path(os.path.expandvars(client_secret)).expanduser()
 
 
 @app.command()
@@ -50,8 +57,8 @@ def generate(
 ) -> None:
     """Generate an Org file from Google Calendar."""
     try:
-        validate_client_secret()
-        gateway = GoogleCalendarGateway(_store_path)
+        validate_client_secret(_client_secret_path)
+        gateway = GoogleCalendarGateway(_store_path, _client_secret_path)
         generate_org(
             gateway,
             output_file,
@@ -79,8 +86,8 @@ def room(
 ) -> None:
     """Find upcoming events without rooms and suggest rooms on L28/L30."""
     try:
-        validate_client_secret()
-        gateway = GoogleCalendarGateway(_store_path)
+        validate_client_secret(_client_secret_path)
+        gateway = GoogleCalendarGateway(_store_path, _client_secret_path)
         application = RoomApp(
             gateway,
             datetime.now().astimezone(),

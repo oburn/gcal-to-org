@@ -23,7 +23,6 @@ SCOPES: tuple[str, ...] = (
     "https://www.googleapis.com/auth/calendar.freebusy",
 )
 PRIMARY_CALENDAR_ID = "primary"
-CLIENT_SECRET_PATH = Path("client_secret.json")
 FREE_BUSY_BATCH_SIZE = 50
 READ_RETRIES = 3
 
@@ -31,9 +30,10 @@ READ_RETRIES = 3
 class GoogleCalendarGateway:
     """Calendar gateway implemented with Google's dynamic Python SDK."""
 
-    def __init__(self, store_dir: Path) -> None:
+    def __init__(self, store_dir: Path, client_secret_path: Path) -> None:
         self._store_dir = store_dir.expanduser()
         self._store_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self._client_secret_path = client_secret_path.expanduser()
         self._token_path = self._token_cache_path()
         self._credentials = self._load_credentials()
         self._service: Any = build(
@@ -41,11 +41,11 @@ class GoogleCalendarGateway:
         )
 
     def _token_cache_path(self) -> Path:
-        if not CLIENT_SECRET_PATH.is_file():
-            msg = f"OAuth client secrets file not found: {CLIENT_SECRET_PATH.resolve()}"
+        if not self._client_secret_path.is_file():
+            msg = f"OAuth client secrets file not found: {self._client_secret_path.resolve()}"
             raise FileNotFoundError(msg)
         digest = hashlib.sha256()
-        digest.update(CLIENT_SECRET_PATH.read_bytes())
+        digest.update(self._client_secret_path.read_bytes())
         digest.update(" ".join(SCOPES).encode())
         return self._store_dir / f"token-{digest.hexdigest()[:16]}.json"
 
@@ -58,7 +58,7 @@ class GoogleCalendarGateway:
             self._save_credentials(credentials)
         if credentials is None or not credentials.valid:
             flow: Any = InstalledAppFlow.from_client_secrets_file(
-                str(CLIENT_SECRET_PATH), scopes=SCOPES
+                str(self._client_secret_path), scopes=SCOPES
             )
             credentials = cast(Credentials, flow.run_local_server(port=0, open_browser=True))
             self._save_credentials(credentials)
@@ -186,13 +186,14 @@ class GoogleCalendarGateway:
             raise
 
 
-def validate_client_secret() -> None:
+def validate_client_secret(path: Path) -> None:
     """Fail early if the local OAuth file is absent or not valid JSON."""
-    if not CLIENT_SECRET_PATH.is_file():
-        msg = f"OAuth client secrets file not found: {CLIENT_SECRET_PATH.resolve()}"
+    expanded_path = path.expanduser()
+    if not expanded_path.is_file():
+        msg = f"OAuth client secrets file not found: {expanded_path.resolve()}"
         raise FileNotFoundError(msg)
     try:
-        json.loads(CLIENT_SECRET_PATH.read_text(encoding="utf-8"))
+        json.loads(expanded_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
-        msg = f"Invalid OAuth client secrets JSON: {CLIENT_SECRET_PATH.resolve()}"
+        msg = f"Invalid OAuth client secrets JSON: {expanded_path.resolve()}"
         raise ValueError(msg) from error

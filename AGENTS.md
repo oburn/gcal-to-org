@@ -21,7 +21,9 @@
 
 ## Credentials and Local State
 
-- OAuth client configuration is `client_secret.json` in the repository root.
+- OAuth client configuration defaults to
+  `$HOME/MyDrive/Config/gcal-to-org/client_secret.json`; override it with the
+  global `--clientSecret` option.
 - Never commit client secrets, tokens, generated calendars, or `.integration-store`.
 - `--store` changes OAuth token storage; use a temporary directory when testing.
 - Live commands open a browser and may require interactive authorization.

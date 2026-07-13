@@ -9,9 +9,15 @@ The application requires Python 3.14.6 or later and is managed with
 
 ## Setup
 
-Install `uv`, then download a Google OAuth desktop client configuration and
-save it as `client_secret.json` in the repository root. This file is ignored by
-Git and must never be committed.
+Install `uv`, then download a Google OAuth desktop client configuration. By
+default, the application reads it from:
+
+```text
+$HOME/MyDrive/Config/gcal-to-org/client_secret.json
+```
+
+Use the global `--clientSecret` option before the subcommand to select another
+file.
 
 Synchronize the locked environment:
 
@@ -29,6 +35,12 @@ Generate an Org file:
 
 ```bash
 uv run gcal-to-org generate /tmp/calendar.org
+```
+
+Override the OAuth client file when needed:
+
+```bash
+uv run gcal-to-org --clientSecret ./client_secret.json generate /tmp/calendar.org
 ```
 
 Control the time window with `--backDays` and `--forwardDays`:

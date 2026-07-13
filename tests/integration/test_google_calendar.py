@@ -16,6 +16,9 @@ from gcal_to_org.google_calendar import GoogleCalendarGateway
 def test_list_primary_calendar_events() -> None:
     """Authenticate and perform a read-only paginated event request."""
     now = datetime.now().astimezone()
-    gateway = GoogleCalendarGateway(Path(".integration-store"))
+    gateway = GoogleCalendarGateway(
+        Path(".integration-store"),
+        Path.home() / "MyDrive/Config/gcal-to-org/client_secret.json",
+    )
     events = gateway.list_events(now, now + timedelta(days=1), order_by_start=True)
     assert isinstance(events, tuple)
