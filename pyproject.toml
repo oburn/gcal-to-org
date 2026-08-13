@@ -29,6 +29,9 @@ dev = [
   "ruff>=0.14.0",
 ]
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.pyright]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
